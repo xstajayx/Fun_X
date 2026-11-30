@@ -98,3 +98,5 @@ body {
   box-shadow: 0 0 10px #25d36666;
   z-index: 1000;
 }
+
+body[hidden]{display:none!important}

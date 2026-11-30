@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#14090e">
+<title>Santa’s Naughty List | Fun_X</title>
+<script src="../shared/access.js" data-gate></script>
+<link rel="stylesheet" href="../shared/site.css">
+<link rel="stylesheet" href="assets/activities.css">
+<link rel="icon" href="../shared/mark.svg" type="image/svg+xml">
+</head>
+<body hidden>
+<header class="bar wrap"><a class="brand" href="../hub/">Fun_X hub</a><a href="../privacy/">Privacy</a><button data-exit>Exit</button></header>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">The North Pole Cabaret</p>
+      <h1>Santa's<br><em>Naughty List</em></h1>
+      <p class="hero-sub">25 Days of Festive Filth</p>
+    </div>
+    <div class="lights" aria-hidden="true"></div>
+  </section>
+  <div class="calendar-tools">
+    <div><h2>December doors</h2><p id="countdown"></p><p id="progress"></p></div>
+    <details class="audio"><summary>Audio settings</summary>
+      <label><input type="checkbox" id="mute"> Global mute</label>
+      <label><input type="checkbox" id="music"> Play music</label>
+      <label>Music volume <input type="range" id="music-volume" min="0" max="100"></label>
+      <label>Effects volume <input type="range" id="effects-volume" min="0" max="100"></label>
+    </details>
+  </div>
+  <div id="doors" class="doors" aria-label="December doors"></div>
+  <section class="achievements"><h2>Achievements</h2><ul id="badges"></ul></section>
+  <p class="toast" id="toast" role="status"></p>
+</main>
+<dialog id="activity" aria-labelledby="activity-title">
+  <header class="dialog-top"><span id="activity-date" class="eyebrow"></span><button id="close" aria-label="Close activity">Close</button></header>
+  <h2 id="activity-title" tabindex="-1"></h2>
+  <p id="best"></p>
+  <div id="play"></div>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
