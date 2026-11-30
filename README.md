@@ -1,6 +1,6 @@
 # Santa’s Naughty List — 25 Days of Festive Filth
 
-Fun_X is a static adults-only entertainment site. Open a December door for a full-width illustration, a one-line gag and a replayable prop animation. Six doors award points after three quick taps. The entrance is at the project root, the menu is under `hub/`, the original evasive-button game is under `original/`, and the cabaret calendar is under `advent/`. Add a new experience with a hub card, a dedicated directory, and its path in the admission script’s destination list.
+Fun_X is a static adults-only entertainment site. Open any December door for the setup, then press its action button to see a second illustration and punchline. Use Back to setup to replay it. The entrance is at the project root, the menu is under `hub/`, the original evasive-button game is under `original/`, and the cabaret calendar is under `advent/`. Add a new experience with a hub card, a dedicated directory, and its path in the admission script’s destination list.
 
 ## The 2026 programme
 
@@ -49,7 +49,7 @@ The suite starts its own loopback server and uses Playwright’s controlled brow
 
 ## Artwork and sound
 
-The cabaret and 25 door illustrations were generated for this project with OpenAI ImageGen and exported to WebP. The door pictograms, achievement badges, animated props and animation code are original to this change. The background melody and effects are synthesized in the browser from original note sequences in `advent/audio.js`. No stock media, commercial recordings, external fonts or family-calendar assets are used.
+The cabaret and 50 story panels were generated for this project with OpenAI ImageGen and exported to WebP. The 25 original setup images are retained unchanged. The door pictograms, achievement badges, animated props and animation code are original to this change. The background melody and effects are synthesized in the browser from original note sequences in `advent/audio.js`. No stock media, commercial recordings, external fonts or family-calendar assets are used.
 
 ## Privacy and hosting
 
