@@ -36,109 +36,36 @@ def admitted(page, base):
     page.wait_for_url(base + 'hub/')
 
 
-def choose_rounds(page, completion):
-    while not page.get_by_role('button', name='Play again').count():
-        choices = page.locator('.choices button:enabled')
-        if choices.count():
-            choices.first.click()
-        else:
-            page.get_by_role('button', name=completion).click()
-
-
-def rhythm(page, name):
-    page.get_by_role('button', name='Start', exact=True).click()
-    trigger = page.get_by_role('button', name=name, exact=True)
-    for _ in range(10):
-        for _ in range(60):
-            ready = page.locator('.rhythm-track').evaluate("""track => {
-              const zone = track.querySelector('.zone');
-              const needle = track.querySelector('.needle');
-              return Math.abs(parseFloat(needle.style.left) -
-                parseFloat(zone.style.left) - parseFloat(zone.style.width) / 2) < 3;
-            }""")
-            if ready:
-                break
-            page.clock.run_for(25)
-        assert ready, 'hit window did not arrive'
-        trigger.evaluate('button => button.click()')
-        page.clock.run_for(475)
-    expect(page.locator('.result.won')).to_be_visible()
-
-
-def arcade(page, day):
-    page.get_by_role('button', name='Start', exact=True).click()
-    if day == 5:
-        page.clock.run_for(1700)
-        screenshot(page, 'sack-game')
-    if day == 16:
-        for _ in range(120):
-            page.clock.run_for(180)
-            page.keyboard.press('2')
-    page.clock.run_for(25000)
-    expect(page.locator('.result.won')).to_be_visible()
-
-
-def match_memory(page):
-    page.get_by_role('button', name='Start', exact=True).click()
-    screenshot(page, 'memory-game')
-    cards = page.locator('.memory button')
-    active = list(range(12))
-    while active:
-        i = active.pop(0)
-        for j in list(active):
-            cards.nth(i).click()
-            name = cards.nth(i).get_attribute('aria-label')
-            cards.nth(j).click()
-            if name == cards.nth(j).get_attribute('aria-label'):
-                active.remove(j)
-                break
-            page.clock.run_for(700)
-        else:
-            raise AssertionError('a memory card had no matching partner')
-    page.clock.run_for(500)
-    expect(page.locator('.result.won')).to_be_visible()
+SCORED = {3, 5, 8, 13, 16, 22}
 
 
 def play_day(page, day):
     page.locator('.door').nth(day - 1).click()
     expect(page.locator('#activity')).to_be_visible()
     expect(page.locator('#activity-date')).to_have_text('December ' + str(day))
-    if day in (3, 13):
-        rhythm(page, 'Jingle' if day == 3 else 'Polish')
-    elif day in (5, 8, 16, 22):
-        arcade(page, day)
-    elif day in (4, 7, 10, 12):
-        choose_rounds(page, re.compile('^(Next|See result)$'))
-    elif day == 15:
-        page.get_by_role('button', name='Spin the wheel').click()
-        page.clock.run_for(1000)
-        page.get_by_role('button', name='Dare complete').click()
-    elif day == 17:
-        button = page.get_by_role('button', name='Generate insult')
+    art = page.locator('.reveal-art')
+    expect(art).to_have_attribute('src', f'assets/reveals/day-{day}.webp')
+    page.wait_for_function('(img) => img.complete && img.naturalWidth > 0', arg=art.element_handle())
+    effect = page.locator('.reveal-frame').get_attribute('data-movement')
+    button = page.locator('.reveal-actions button')
+    if day in SCORED:
+        for _ in range(3):
+            button.click()
+        expect(page.locator('.reveal-meter')).to_have_text('120 points')
+        expect(page.locator('#best')).to_contain_text('120 points')
         button.click()
-        first = page.locator('.scene').inner_text()
-        button.click()
-        assert page.locator('.scene').inner_text() != first
-        page.get_by_role('button', name='Put the mic down').click()
-    elif day == 19:
-        match_memory(page)
-    elif day == 21:
-        page.get_by_role('button', name='Start', exact=True).click()
-        for ingredients in [('Apple juice','Ginger syrup','Lemon'), ('Cranberry','Lime','Soda'), ('Grapefruit','Tonic','Rosemary')]:
-            for ingredient in ingredients:
-                page.get_by_role('button', name=ingredient, exact=True).click()
-            page.get_by_role('button', name=re.compile('^(Next round|Close the bar)$')).click()
+        expect(page.locator('.reveal-meter')).to_have_text('0 / 3')
+        for _ in range(3):
+            button.click()
     else:
-        if day == 6:
-            screenshot(page, 'pin-up')
-        while page.get_by_role('button', name='Next', exact=True).count():
-            page.get_by_role('button', name='Next', exact=True).click()
-        page.get_by_role('button', name='Take a bow').click()
-    expect(page.get_by_role('button', name='Play again')).to_be_visible()
-    page.get_by_role('button', name='Play again').click()
-    expect(page.get_by_role('button', name='Play again')).to_have_count(0)
+        expect(page.locator('.punchline')).to_be_visible()
+        button.click()
+    assert len(page.locator('.punchline').inner_text()) <= 105
+    if day in (6, 8, 25):
+        screenshot(page, f'after-dark-day-{day}')
     page.get_by_role('button', name='Close activity').click()
     expect(page.locator('.door').nth(day - 1)).to_have_class(re.compile('done'))
+    return effect
 
 
 def run(browser, base, devices):
@@ -193,13 +120,14 @@ def run(browser, base, devices):
     expect(page.locator('.door:enabled')).to_have_count(1)
     page.goto(base + 'advent/?day=25&preview=true')
     expect(page.locator('.door:enabled')).to_have_count(1)
-    page.evaluate("Math.random = () => 0.5")
+    effects = set()
     for day in range(1, 26):
         page.clock.set_system_time(instant(day))
         page.clock.run_for(1000)
         expect(page.locator('.door:enabled')).to_have_count(day)
-        play_day(page, day)
+        effects.add(play_day(page, day))
         print(f'PASS day {day}', flush=True)
+    assert len(effects) == 25
     expect(page.locator('#progress')).to_have_text('25 / 25 doors completed')
     expect(page.locator('#badges .earned')).to_have_count(7)
     page.evaluate('window.scrollTo(0, 0)')
@@ -217,13 +145,25 @@ def run(browser, base, devices):
     expect(page.locator('#effects-volume')).to_have_value('29')
     page.locator('.door').nth(4).click()
     expect(page.locator('#best')).to_contain_text('Personal best')
-    page.get_by_role('button', name='Start', exact=True).click()
-    page.get_by_role('button', name='Left', exact=True).click()
+    page.locator('.reveal-actions button').click()
     page.keyboard.press('Escape')
     expect(page.locator('.door').nth(4)).to_be_focused()
     assert not missing, missing
     assert not errors, errors
     page.close()
+    animated = browser.new_page(reduced_motion='no-preference')
+    animated.clock.set_fixed_time(instant(25))
+    admitted(animated, base)
+    animated.goto(base + 'advent/')
+    for day in (6, 11, 15, 25):
+        animated.locator('.door').nth(day - 1).click()
+        animated.locator('.reveal-actions button').click()
+        if day in (6, 11):
+            expect(animated.locator('.reveal-art')).to_have_attribute('src', f'assets/reveals/day-{day}.gif')
+            animated.wait_for_function('document.querySelector(".reveal-art").naturalWidth > 0')
+        assert animated.locator('.reveal-prop').evaluate('(prop) => prop.getAnimations().length > 0')
+        animated.get_by_role('button', name='Close activity').click()
+    animated.close()
     for device_name in ['iPhone 13', 'Pixel 7']:
         context = browser.new_context(**devices[device_name], reduced_motion='reduce')
         mobile = context.new_page()
@@ -235,16 +175,15 @@ def run(browser, base, devices):
             mobile.set_viewport_size({'width':width, 'height':height})
             assert mobile.evaluate('document.documentElement.scrollWidth <= innerWidth')
             mobile.locator('.door').nth(7).tap()
-            mobile.get_by_role('button', name='Start', exact=True).tap()
-            mobile.get_by_role('button', name='Right', exact=True).tap()
-            expect(mobile.get_by_role('button', name='Right', exact=True)).to_have_attribute('aria-pressed', 'true')
+            mobile.locator('.reveal-actions button').tap()
+            expect(mobile.locator('.reveal-meter')).to_have_text('1 / 3')
             assert mobile.locator('dialog').evaluate('(dialog) => dialog.scrollWidth <= dialog.clientWidth')
             mobile.get_by_role('button', name='Close activity').tap()
             if width == 390 and device_name == 'iPhone 13':
                 mobile.evaluate('window.scrollTo(0, 0)')
                 screenshot(mobile, 'calendar-mobile')
         context.close()
-    for relative in ['', 'hub/', 'original/', 'advent/', 'privacy/', 'robots.txt', 'advent/assets/cabaret.webp', 'advent/assets/pinup.webp', 'advent/assets/activities.css']:
+    for relative in ['', 'hub/', 'original/', 'advent/', 'privacy/', 'robots.txt', 'advent/assets/cabaret.webp', 'advent/assets/activities.css']:
         request = browser.new_page()
         response = request.request.get(base + relative)
         assert response.ok, (relative, response.status)

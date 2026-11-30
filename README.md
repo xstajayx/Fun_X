@@ -1,36 +1,36 @@
 # Santa’s Naughty List — 25 Days of Festive Filth
 
-Fun_X is a static adults-only entertainment site. The entrance is at the project root, the menu is under `hub/`, the original evasive-button game is under `original/`, and the cabaret calendar is under `advent/`. Add a new experience with a hub card, a dedicated directory, and its path in the admission script’s destination list.
+Fun_X is a static adults-only entertainment site. Open a December door for a full-width illustration, a one-line gag and a replayable prop animation. Six doors award points after three quick taps. The entrance is at the project root, the menu is under `hub/`, the original evasive-button game is under `original/`, and the cabaret calendar is under `advent/`. Add a new experience with a hub card, a dedicated directory, and its path in the admission script’s destination list.
 
 ## The 2026 programme
 
 | Day | Activity |
 | --- | --- |
-| 1 | Welcome to the Naughty List |
-| 2 | Santa’s Filthy Joke Collection |
-| 3 | Jingle My Bells rhythm game |
-| 4 | Naughty or Nice personality quiz |
-| 5 | Stuff Santa’s Sack arcade game |
-| 6 | Cheeky Christmas Pin-up |
-| 7 | Dirty-Minded Festive Riddles |
-| 8 | Catch the Flying Mince Pies |
-| 9 | Mrs Claus’s Outrageous Confessions |
-| 10 | Christmas Double-Entendre Challenge |
-| 11 | The Naughty Elf animation |
-| 12 | Festive Pub Quiz |
-| 13 | Polish Santa’s Baubles |
-| 14 | Christmas Relationship Banter |
-| 15 | Naughty Christmas Wheel of Fortune |
-| 16 | Candy Cane Chaos |
-| 17 | Festive Insult Generator |
-| 18 | Santa’s Disastrous Christmas Party |
-| 19 | Naughty Christmas Memory Game |
-| 20 | Adult Christmas Comedy Awards |
-| 21 | Christmas Cocktail Puzzle |
-| 22 | The North Pole Challenge |
-| 23 | Santa’s Secret Joke Collection |
-| 24 | Christmas Eve Comedy Special |
-| 25 | The Grand Naughty Christmas Finale |
+| 1 | Kick the Bloody Door In |
+| 2 | Santa's HR Violation |
+| 3 | Jingle My Bloody Bells |
+| 4 | Mrs Claus Says No |
+| 5 | Stuff Santa's Sack |
+| 6 | Mince Pie Modesty |
+| 7 | What's in the Bloody Box? |
+| 8 | Mince Pie Drive-By |
+| 9 | Mrs Claus Burns the Evidence |
+| 10 | Pull My Cracker |
+| 11 | The Elf's Wardrobe Malfunction |
+| 12 | Last Orders, You Bastards |
+| 13 | Polish Santa's Baubles |
+| 14 | Flat-Pack Foreplay |
+| 15 | Wheel of Bad Decisions |
+| 16 | Candy Cane Ambush |
+| 17 | Santa Roasts the Room |
+| 18 | Office Party Incident Report |
+| 19 | Strip Poker: The Receipts |
+| 20 | The Golden Arse Awards |
+| 21 | Cocktail or Chemical Incident? |
+| 22 | Sleigh Handbrake Turn |
+| 23 | Santa's Secret Santa |
+| 24 | Christmas Eve Catastrophe |
+| 25 | The Final Bloody Curtain |
 
 Doors open at midnight Europe/London on December 1–25, 2026. They remain available after the season. Adjust the season in `advent/state.js` when preparing a future edition. The calendar uses the visitor’s device clock.
 
@@ -45,11 +45,11 @@ python3 -m pip install playwright
 CHROMIUM_PATH=/usr/bin/chromium python3 tests/check.py
 ```
 
-The suite starts its own loopback server and uses Playwright’s controlled browser clock to visit all 25 days in order. This is the development date control. The site ships no preview switch or query-parameter unlock. Set `FUN_X_SCREENSHOTS` to an output directory to capture desktop and mobile screenshots.
+The suite starts its own loopback server and uses Playwright’s controlled browser clock to visit all 25 days in order. The site uses the scheduled dates. Set `FUN_X_SCREENSHOTS` to an output directory to capture desktop and mobile screenshots.
 
 ## Artwork and sound
 
-The cabaret, pin-up and elf illustrations were generated for this project with OpenAI ImageGen and exported to WebP. The door pictograms, achievement badges, arcade visuals and animation code are original to this change. The background melody and effects are synthesized in the browser from original note sequences in `advent/audio.js`. No stock media, commercial recordings, external fonts or family-calendar assets are used.
+The cabaret and 25 door illustrations were generated for this project with OpenAI ImageGen and exported to WebP. The door pictograms, achievement badges, animated props and animation code are original to this change. The background melody and effects are synthesized in the browser from original note sequences in `advent/audio.js`. No stock media, commercial recordings, external fonts or family-calendar assets are used.
 
 ## Privacy and hosting
 
