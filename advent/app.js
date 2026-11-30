@@ -1,10 +1,9 @@
-import { days } from './content.js';
+import { days, scoredDoors } from './content.js';
 import { badges, calendar, read, write } from './state.js';
 import { icon } from './icons.js';
 import { bindAudio, sound } from './audio.js';
-import { element, makeStage } from './ui.js';
-import { arcade } from './arcade.js';
-import { cocktails, insultMachine, memory, questions, rhythm, scenes, wheel } from './challenges.js';
+import { element } from './ui.js';
+import { reveal } from './reveals.js';
 
 const $ = id => document.getElementById(id);
 const dialog = $('activity');
@@ -106,28 +105,14 @@ function complete(day, score, won) {
 
 function openActivity() {
   const day = selected;
-  const [title, kind, payload] = days[day - 1];
+  const [title] = days[day - 1];
   active?.destroy();
   $('play').replaceChildren();
   $('activity-date').textContent = 'December ' + day;
   $('activity-title').textContent = title;
   $('best').textContent = Number.isFinite(progress.best[day]) ? 'Personal best · ' + progress.best[day] + ' points' : '';
-  const stage = makeStage($('play'), (score, won) => complete(day, score, won), openActivity, day);
-  active = stage;
-  const play = {
-    arcade:() => arcade(stage, payload),
-    rhythm:() => rhythm(stage),
-    polish:() => rhythm(stage, true),
-    personality:() => questions(stage, kind, payload),
-    quiz:() => questions(stage, kind, payload),
-    riddles:() => questions(stage, kind, payload),
-    wheel:() => wheel(stage, payload),
-    memory:() => memory(stage),
-    insults:() => insultMachine(stage),
-    cocktail:() => cocktails(stage)
-  };
-  if (play[kind]) play[kind]();
-  else scenes(stage, day, payload, kind);
+  active = reveal($('play'), day, days[day - 1], scoredDoors.has(day),
+    (score, won) => complete(day, score, won));
   $('activity-title').focus();
 }
 $('close').addEventListener('click', () => dialog.close());
