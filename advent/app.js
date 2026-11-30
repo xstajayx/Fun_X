@@ -81,12 +81,12 @@ function refreshClock() {
     : minutes + 'm ' + seconds % 60 + 's';
   $('countdown').textContent = 'Door ' + (open + 1) + ' opens in ' + duration + ' · UK time';
 }
-function complete(day, score, won) {
+function complete(day, score) {
   const saved = readProgress();
   progress.done = [...new Set([...saved.done, ...progress.done])];
   for (const [id, best] of Object.entries(saved.best)) progress.best[id] = Math.max(progress.best[id] ?? 0, best);
   const before = badges.map(item => item[3](progress));
-  if (won && !progress.done.includes(day)) progress.done.push(day);
+  if (!progress.done.includes(day)) progress.done.push(day);
   if (Number.isFinite(score)) progress.best[day] = Math.max(progress.best[day] ?? 0, score);
   if (!write('progress', progress)) {
     element($('play'), 'p', 'Browser storage is unavailable. Your progress is saved for this page only.', 'feedback');
@@ -100,7 +100,6 @@ function complete(day, score, won) {
     $('toast').textContent = 'Achievement unlocked · ' + unlocked.join(' · ');
     toastTimer = setTimeout(() => { $('toast').textContent = ''; }, 4500);
   }
-  return unlocked;
 }
 
 function openActivity() {
@@ -111,8 +110,8 @@ function openActivity() {
   $('activity-date').textContent = 'December ' + day;
   $('activity-title').textContent = title;
   $('best').textContent = Number.isFinite(progress.best[day]) ? 'Personal best · ' + progress.best[day] + ' points' : '';
-  active = reveal($('play'), day, days[day - 1], scoredDoors.has(day),
-    (score, won) => complete(day, score, won));
+  active = reveal($('play'), day, days[day - 1],
+    () => complete(day, scoredDoors.has(day) ? 120 : undefined));
   $('activity-title').focus();
 }
 $('close').addEventListener('click', () => dialog.close());
