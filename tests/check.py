@@ -189,6 +189,14 @@ def run(browser, base, devices):
       ];
     }""")
     assert boundaries == [0, 1, 24, 25, 25]
+    page.get_by_role('link', name='Test all 25 doors').click()
+    expect(page.locator('.door:enabled')).to_have_count(25)
+    play_day(page, 25)
+    expect(page.locator('#progress')).to_have_text('1 / 25 doors completed')
+    assert page.evaluate("localStorage.getItem('fun-x:naughty-list:v1:progress')") is None
+    page.get_by_role('link', name='Return to the countdown').click()
+    expect(page.locator('.door:enabled')).to_have_count(0)
+    expect(page.locator('#progress')).to_have_text('0 / 25 doors completed')
     page.clock.run_for(1100)
     expect(page.locator('.door:enabled')).to_have_count(1)
     page.goto(base + 'advent/?day=25&preview=true')

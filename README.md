@@ -45,7 +45,7 @@ python3 -m pip install playwright
 CHROMIUM_PATH=/usr/bin/chromium python3 tests/check.py
 ```
 
-The suite starts its own loopback server and uses Playwright’s controlled browser clock to visit all 25 days in order. This is the development date control. The site ships no preview switch or query-parameter unlock. Set `FUN_X_SCREENSHOTS` to an output directory to capture desktop and mobile screenshots.
+The suite starts its own loopback server and uses Playwright’s controlled browser clock to visit all 25 days in order. For manual testing on the feature branch, admit yourself, open the calendar, and select **Test all 25 doors**. Test progress is temporary. Select **Return to the countdown** to restore the scheduled view immediately. Revert the temporary test-mode commit once manual testing is complete. Set `FUN_X_SCREENSHOTS` to an output directory to capture desktop and mobile screenshots.
 
 ## Artwork and sound
 

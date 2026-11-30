@@ -8,9 +8,14 @@ import { cocktails, insultMachine, memory, questions, rhythm, scenes, wheel } fr
 
 const $ = id => document.getElementById(id);
 const dialog = $('activity');
+const testMode = new URLSearchParams(location.search).get('test') === 'all-doors';
+const currentCalendar = () => testMode ? { open:days.length, next:null } : calendar();
+const testLink = element($('countdown').parentElement, 'a',
+  testMode ? 'Return to the countdown' : 'Test all 25 doors');
+testLink.href = testMode ? './' : '?test=all-doors';
 const colours = ['#842747', '#693347', '#773a34', '#563755', '#793034', '#71365b', '#715536'];
 const readProgress = () => {
-  const value = read('progress', {});
+  const value = testMode ? {} : read('progress', {});
   const saved = value && typeof value === 'object' ? value : {};
   return {
     done:Array.isArray(saved.done) ? [...new Set(saved.done.filter(day => Number.isInteger(day) && day >= 1 && day <= days.length))] : [],
@@ -32,7 +37,7 @@ const doorButtons = days.map(([title], index) => {
   element(button, 'strong', String(day));
   const status = element(button, 'small');
   button.addEventListener('click', () => {
-    if (day > calendar().open || dialog.open) return;
+    if (day > currentCalendar().open || dialog.open) return;
     selected = day;
     dialog.showModal();
     sound('open');
@@ -65,13 +70,15 @@ function refreshBadges() {
   }
 }
 function refreshClock() {
-  const {open, next} = calendar();
+  const {open, next} = currentCalendar();
   if (open !== previousUnlock) {
     previousUnlock = open;
     refreshDoors(open);
   }
   if (next === null) {
-    $('countdown').textContent = 'All 25 doors are open · UK time';
+    $('countdown').textContent = testMode
+      ? 'Test mode · All 25 doors are open. Progress resets when you leave or reload.'
+      : 'All 25 doors are open · UK time';
     return;
   }
   const seconds = Math.max(0, Math.ceil((next - Date.now()) / 1000));
@@ -89,10 +96,10 @@ function complete(day, score, won) {
   const before = badges.map(item => item[3](progress));
   if (won && !progress.done.includes(day)) progress.done.push(day);
   if (Number.isFinite(score)) progress.best[day] = Math.max(progress.best[day] ?? 0, score);
-  if (!write('progress', progress)) {
+  if (!testMode && !write('progress', progress)) {
     element($('play'), 'p', 'Browser storage is unavailable. Your progress is saved for this page only.', 'feedback');
   }
-  refreshDoors(calendar().open);
+  refreshDoors(currentCalendar().open);
   refreshBadges();
   $('best').textContent = Number.isFinite(progress.best[day]) ? 'Personal best · ' + progress.best[day] + ' points' : '';
   const unlocked = badges.flatMap(([name, , , earned], index) => !before[index] && earned(progress) ? [name] : []);
@@ -138,9 +145,10 @@ dialog.addEventListener('close', () => {
   doorButtons[selected - 1]?.button.focus();
 });
 window.addEventListener('storage', event => {
+  if (testMode) return;
   if (event.key !== 'fun-x:naughty-list:v1:progress' && event.key !== null) return;
   progress = readProgress();
-  refreshDoors(calendar().open);
+  refreshDoors(currentCalendar().open);
   refreshBadges();
 });
 bindAudio();
